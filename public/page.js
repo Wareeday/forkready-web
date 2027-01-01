@@ -1,4 +1,4 @@
-// The pages work without this file. It adds three things.
+// The pages work without this file. It adds four things.
 (function () {
   "use strict";
 
@@ -44,7 +44,24 @@
     applyFilter();
   }
 
-  // 3. Search in a list. The box is hidden until the script runs.
+  // 3. Show how many UTC calendar days remain until (or have passed since) the upgrade date.
+  document.querySelectorAll("[data-upgrade-date]").forEach(function (el) {
+    var parts = /^(\d{4})-(\d{2})-(\d{2})$/.exec(el.dataset.upgradeDate || "");
+    if (!parts) return;
+    var now = new Date();
+    var targetDay = Date.UTC(Number(parts[1]), Number(parts[2]) - 1, Number(parts[3]));
+    var todayDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+    var diff = Math.round((targetDay - todayDay) / 86400000);
+    var note =
+      diff === 0 ? "today" :
+      diff === 1 ? "in 1 day" :
+      diff > 1 ? "in " + diff + " days" :
+      diff === -1 ? "1 day ago" :
+      (-diff) + " days ago";
+    el.textContent = el.dataset.upgradeDate + " (" + note + ")";
+  });
+
+  // 4. Search in a list. The box is hidden until the script runs.
   var box = document.querySelector("[data-search]");
   if (box) {
     var input = box.querySelector("input");
